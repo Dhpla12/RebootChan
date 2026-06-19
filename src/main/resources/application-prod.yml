@@ -29,3 +29,4 @@ app:
   default-admin-password: ${REBOOTCHAN_ADMIN_PASSWORD}
   account-post-threshold: ${REBOOTCHAN_ACCOUNT_POST_THRESHOLD:15}
   media-review-mode: ${REBOOTCHAN_MEDIA_REVIEW_MODE:ALL}
+  storage-mode: ${REBOOTCHAN_STORAGE_MODE:DATABASE}

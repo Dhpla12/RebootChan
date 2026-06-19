@@ -10,6 +10,7 @@ public class AppProperties {
     private String defaultAdminPassword;
     private int accountPostThreshold = 15;
     private MediaReviewMode mediaReviewMode = MediaReviewMode.ALL;
+    private StorageMode storageMode = StorageMode.FILESYSTEM;
 
     public String getIdentitySecret() {
         return identitySecret;
@@ -51,9 +52,22 @@ public class AppProperties {
         this.mediaReviewMode = mediaReviewMode;
     }
 
+    public StorageMode getStorageMode() {
+        return storageMode;
+    }
+
+    public void setStorageMode(StorageMode storageMode) {
+        this.storageMode = storageMode;
+    }
+
     public enum MediaReviewMode {
         ALL,
         NEW_ACTORS,
         RISK_ONLY
+    }
+
+    public enum StorageMode {
+        FILESYSTEM,
+        DATABASE
     }
 }

@@ -35,16 +35,14 @@ Change the password for any non-local use:
 REBOOTCHAN_ADMIN_PASSWORD='a-long-private-password' mvn spring-boot:run
 ```
 
-## Deployment
+## Free Deployment
 
 This app is a long-running Java/Spring Boot server with a database and uploaded media storage. It is not a good fit for Vercel's normal frontend/serverless deployment model. Use a container host instead.
 
-Recommended targets:
+Recommended free-ish setup:
 
-- Render
-- Railway
-- Fly.io
-- Any VPS or cloud VM that can run Docker
+- Render Free Web Service for the Java app.
+- Neon Free Postgres for database and uploaded image storage.
 
 The project includes:
 
@@ -52,6 +50,13 @@ The project includes:
 - [compose.yaml](compose.yaml) - local Docker + Postgres setup
 - [render.yaml](render.yaml) - Render Blueprint starter
 - [application-prod.yml](src/main/resources/application-prod.yml) - production Spring profile
+
+Important free-tier tradeoffs:
+
+- Render Free web services spin down after idle time and take about a minute to wake up.
+- Render Free web services lose local filesystem changes on restart/redeploy/spin-down, so production uses `REBOOTCHAN_STORAGE_MODE=DATABASE`.
+- Render Free Postgres expires after 30 days, so use Neon Free Postgres for a longer-lived free database.
+- Neon Free has storage/compute limits. Keep image uploads small and moderation strict.
 
 ### Local Docker Test
 
@@ -70,18 +75,28 @@ password: admin123456
 
 ### Render Blueprint
 
-Push this repository to GitHub, then create a Render Blueprint from the repo. Render will read `render.yaml`.
+1. Create a free Postgres database at [Neon](https://neon.com).
+2. Copy the Neon connection string. It should look like `postgresql://...`.
+3. Push this repository to GitHub.
+4. Create a Render Blueprint from the repo. Render will read `render.yaml`.
+5. Set these Render environment variables:
 
-Before first deploy, set `REBOOTCHAN_ADMIN_PASSWORD` in Render because it is intentionally marked `sync: false`.
+```text
+DATABASE_URL=postgresql://...
+REBOOTCHAN_ADMIN_PASSWORD=a-long-private-password
+```
+
+Render generates `REBOOTCHAN_IDENTITY_SECRET` automatically.
 
 The Render config uses:
 
 - Docker web service
-- PostgreSQL database
-- persistent disk mounted at `/data`
+- free instance type
+- external Postgres via `DATABASE_URL`
+- database-backed media storage
 - `/health` health check
 
-If your Render account does not offer the `free` PostgreSQL plan, edit `render.yaml` and choose an available paid Postgres plan.
+Do not use Render Free Postgres for anything you care about keeping. It expires after 30 days.
 
 ## Important Routes
 
@@ -107,10 +122,16 @@ REBOOTCHAN_IDENTITY_SECRET='replace-me'
 REBOOTCHAN_UPLOAD_ROOT='./data/uploads'
 REBOOTCHAN_ADMIN_PASSWORD='replace-me'
 REBOOTCHAN_MEDIA_REVIEW_MODE='ALL'
+REBOOTCHAN_STORAGE_MODE='DATABASE'
 DATABASE_URL='postgresql://user:password@host:5432/rebootchan'
 ```
 
 In production, `DATABASE_URL` can be either `postgresql://...` or `jdbc:postgresql://...`. The app converts hosted Postgres URLs to Spring's JDBC format at startup.
+
+Storage modes:
+
+- `FILESYSTEM` - local development uploads under `data/uploads`.
+- `DATABASE` - stores uploaded images in Postgres, which is better for free web hosts with no persistent disk.
 
 Media review modes:
 

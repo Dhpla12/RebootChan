@@ -24,6 +24,7 @@ services:
       REBOOTCHAN_ADMIN_PASSWORD: admin123456
       REBOOTCHAN_UPLOAD_ROOT: /data/uploads
       REBOOTCHAN_MEDIA_REVIEW_MODE: ALL
+      REBOOTCHAN_STORAGE_MODE: DATABASE
     volumes:
       - uploads:/data
 
