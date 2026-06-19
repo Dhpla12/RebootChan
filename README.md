@@ -35,6 +35,54 @@ Change the password for any non-local use:
 REBOOTCHAN_ADMIN_PASSWORD='a-long-private-password' mvn spring-boot:run
 ```
 
+## Deployment
+
+This app is a long-running Java/Spring Boot server with a database and uploaded media storage. It is not a good fit for Vercel's normal frontend/serverless deployment model. Use a container host instead.
+
+Recommended targets:
+
+- Render
+- Railway
+- Fly.io
+- Any VPS or cloud VM that can run Docker
+
+The project includes:
+
+- [Dockerfile](Dockerfile) - production container build
+- [compose.yaml](compose.yaml) - local Docker + Postgres setup
+- [render.yaml](render.yaml) - Render Blueprint starter
+- [application-prod.yml](src/main/resources/application-prod.yml) - production Spring profile
+
+### Local Docker Test
+
+```bash
+docker compose up --build
+```
+
+Open [http://localhost:8080](http://localhost:8080).
+
+Docker Compose admin login:
+
+```text
+username: admin
+password: admin123456
+```
+
+### Render Blueprint
+
+Push this repository to GitHub, then create a Render Blueprint from the repo. Render will read `render.yaml`.
+
+Before first deploy, set `REBOOTCHAN_ADMIN_PASSWORD` in Render because it is intentionally marked `sync: false`.
+
+The Render config uses:
+
+- Docker web service
+- PostgreSQL database
+- persistent disk mounted at `/data`
+- `/health` health check
+
+If your Render account does not offer the `free` PostgreSQL plan, edit `render.yaml` and choose an available paid Postgres plan.
+
 ## Important Routes
 
 - `/` - board directory
@@ -46,6 +94,7 @@ REBOOTCHAN_ADMIN_PASSWORD='a-long-private-password' mvn spring-boot:run
 - `/report/anon/{threadId}/{anonId}` - report a thread-scoped anonymous ID
 - `/admin` - moderation console
 - `/h2-console` - local database console
+- `/health` - deployment health check
 
 ## Configuration
 
@@ -58,7 +107,10 @@ REBOOTCHAN_IDENTITY_SECRET='replace-me'
 REBOOTCHAN_UPLOAD_ROOT='./data/uploads'
 REBOOTCHAN_ADMIN_PASSWORD='replace-me'
 REBOOTCHAN_MEDIA_REVIEW_MODE='ALL'
+DATABASE_URL='postgresql://user:password@host:5432/rebootchan'
 ```
+
+In production, `DATABASE_URL` can be either `postgresql://...` or `jdbc:postgresql://...`. The app converts hosted Postgres URLs to Spring's JDBC format at startup.
 
 Media review modes:
 

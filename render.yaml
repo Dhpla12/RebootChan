@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: rebootchan
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    disk:
+      name: uploads
+      mountPath: /data
+      sizeGB: 10
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: PORT
+        value: 8080
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rebootchan-db
+          property: connectionString
+      - key: REBOOTCHAN_UPLOAD_ROOT
+        value: /data/uploads
+      - key: REBOOTCHAN_MEDIA_REVIEW_MODE
+        value: ALL
+      - key: REBOOTCHAN_IDENTITY_SECRET
+        generateValue: true
+      - key: REBOOTCHAN_ADMIN_PASSWORD
+        sync: false
+
+databases:
+  - name: rebootchan-db
+    plan: free
+    databaseName: rebootchan
+    user: rebootchan

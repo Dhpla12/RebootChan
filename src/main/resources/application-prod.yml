@@ -1,0 +1,31 @@
+server:
+  address: 0.0.0.0
+  forward-headers-strategy: framework
+
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/rebootchan}
+    username: ${SPRING_DATASOURCE_USERNAME:rebootchan}
+    password: ${SPRING_DATASOURCE_PASSWORD:rebootchan}
+    driver-class-name: org.postgresql.Driver
+  h2:
+    console:
+      enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: true
+    properties:
+      hibernate:
+        format_sql: false
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 10MB
+
+app:
+  identity-secret: ${REBOOTCHAN_IDENTITY_SECRET}
+  upload-root: ${REBOOTCHAN_UPLOAD_ROOT:/data/uploads}
+  default-admin-password: ${REBOOTCHAN_ADMIN_PASSWORD}
+  account-post-threshold: ${REBOOTCHAN_ACCOUNT_POST_THRESHOLD:15}
+  media-review-mode: ${REBOOTCHAN_MEDIA_REVIEW_MODE:ALL}

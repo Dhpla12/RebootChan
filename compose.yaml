@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: rebootchan
+      POSTGRES_USER: rebootchan
+      POSTGRES_PASSWORD: rebootchan
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    depends_on:
+      - db
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8080
+      DATABASE_URL: postgresql://rebootchan:rebootchan@db:5432/rebootchan
+      REBOOTCHAN_IDENTITY_SECRET: local-compose-secret-change-me
+      REBOOTCHAN_ADMIN_PASSWORD: admin123456
+      REBOOTCHAN_UPLOAD_ROOT: /data/uploads
+      REBOOTCHAN_MEDIA_REVIEW_MODE: ALL
+    volumes:
+      - uploads:/data
+
+volumes:
+  postgres-data:
+  uploads:
