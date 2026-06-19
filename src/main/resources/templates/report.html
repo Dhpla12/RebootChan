@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: head('Report')}"></head>
+<body>
+<nav th:replace="~{fragments/page :: topbar}"></nav>
+<main class="page narrow">
+    <div th:replace="~{fragments/page :: flash}"></div>
+    <h1>Report <span th:text="${targetType}">post</span></h1>
+    <form class="stack-form" th:action="@{${postUrl}}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <label>
+            Reason
+            <select name="reason" required>
+                <option th:each="reason : ${reasons}" th:value="${reason}" th:text="${reason}">HARASSMENT</option>
+            </select>
+        </label>
+        <label>
+            Details
+            <textarea name="details" maxlength="2000" rows="7"></textarea>
+        </label>
+        <button type="submit">Send report</button>
+    </form>
+</main>
+</body>
+</html>

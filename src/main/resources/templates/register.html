@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: head('Account')}"></head>
+<body>
+<nav th:replace="~{fragments/page :: topbar}"></nav>
+<main class="page narrow">
+    <div th:replace="~{fragments/page :: flash}"></div>
+    <h1>Account</h1>
+    <div class="panel" th:if="${canRegister}">
+        <form class="stack-form" th:action="@{/account/register}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>
+                Username
+                <input name="username" maxlength="24" required>
+            </label>
+            <label>
+                Password
+                <input name="password" type="password" minlength="10" required>
+            </label>
+            <button type="submit">Create account</button>
+        </form>
+    </div>
+    <p class="muted" th:unless="${canRegister}">
+        Account unlock in <strong th:text="${remainingPosts}">15</strong> accepted posts from this browser.
+    </p>
+</main>
+</body>
+</html>

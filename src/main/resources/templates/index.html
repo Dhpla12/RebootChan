@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: head('Boards')}"></head>
+<body>
+<nav th:replace="~{fragments/page :: topbar}"></nav>
+<main class="page">
+    <div th:replace="~{fragments/page :: flash}"></div>
+
+    <header class="masthead">
+        <h1>RebootChan</h1>
+        <p>Anonymous imageboards with stricter rules, reportable identities, and moderator-reviewed media.</p>
+    </header>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Channels</h2>
+            <span th:text="${threadCount} + ' visible threads'">0 visible threads</span>
+        </div>
+        <ul class="board-list">
+            <li th:each="board : ${boards}">
+                <a th:href="@{/board/{slug}(slug=${board.slug})}">
+                    <span class="board-slug" th:text="'/' + ${board.slug} + '/'">/meta/</span>
+                    <span th:text="${board.name}">Board</span>
+                </a>
+                <span th:text="${board.description}">Description</span>
+            </li>
+        </ul>
+    </section>
+
+    <section class="split">
+        <div class="panel">
+            <h2>Identity</h2>
+            <p class="muted">Accepted posts from this browser: <strong th:text="${actor.acceptedPostCount}">0</strong></p>
+            <p th:if="${canRegister}"><a class="button" th:href="@{/account/register}">Create account</a></p>
+            <p th:unless="${canRegister}" class="muted">
+                Account unlock in <strong th:text="${remainingPosts}">15</strong> accepted posts.
+            </p>
+        </div>
+        <div class="panel">
+            <h2>Channels</h2>
+            <p><a class="button" th:href="@{/channels/request}">Request a channel</a></p>
+        </div>
+    </section>
+</main>
+</body>
+</html>

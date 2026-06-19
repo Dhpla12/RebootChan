@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: head('Moderator')}"></head>
+<body>
+<nav th:replace="~{fragments/page :: topbar}"></nav>
+<main class="page admin-page">
+    <div th:replace="~{fragments/page :: flash}"></div>
+
+    <header class="board-header">
+        <h1>Moderator</h1>
+        <p th:text="'Logged in as ' + ${currentUser.username}">Logged in</p>
+    </header>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Queued Threads</h2>
+            <span th:text="${#lists.size(pendingThreads)}">0</span>
+        </div>
+        <article class="post mod-post" th:each="thread : ${pendingThreads}">
+            <a class="thumb-link" th:href="@{'/uploads/' + ${thread.imagePath}}" th:if="${thread.imagePath}">
+                <img class="thumb" th:src="@{'/uploads/' + ${thread.imagePath}}" alt="">
+            </a>
+            <div class="post-main">
+                <div class="post-meta">
+                    <strong th:text="${thread.title}">Subject</strong>
+                    <span th:text="'/' + ${thread.board.slug} + '/'">/b/</span>
+                    <span th:text="'No.' + ${thread.id}">No.1</span>
+                    <span th:text="'actor #' + ${thread.actor.id}">actor</span>
+                </div>
+                <p class="body" th:text="${thread.body}">body</p>
+                <p class="mod-reason" th:text="${thread.moderationReason}">reason</p>
+                <div class="button-row">
+                    <form th:action="@{/admin/thread/{id}/approve(id=${thread.id})}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <button type="submit">Approve</button>
+                    </form>
+                    <form th:action="@{/admin/thread/{id}/remove(id=${thread.id})}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <input name="reason" placeholder="reason" value="Removed after review">
+                        <button type="submit">Remove</button>
+                    </form>
+                </div>
+            </div>
+        </article>
+        <p class="muted" th:if="${#lists.isEmpty(pendingThreads)}">No queued threads.</p>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Queued Replies</h2>
+            <span th:text="${#lists.size(pendingReplies)}">0</span>
+        </div>
+        <article class="post mod-post" th:each="reply : ${pendingReplies}">
+            <a class="thumb-link" th:href="@{'/uploads/' + ${reply.imagePath}}" th:if="${reply.imagePath}">
+                <img class="thumb" th:src="@{'/uploads/' + ${reply.imagePath}}" alt="">
+            </a>
+            <div class="post-main">
+                <div class="post-meta">
+                    <span th:text="'Thread ' + ${reply.thread.id}">Thread</span>
+                    <span th:text="'/' + ${reply.thread.board.slug} + '/'">/b/</span>
+                    <span th:text="'No.' + ${reply.id}">No.2</span>
+                    <span th:text="'actor #' + ${reply.actor.id}">actor</span>
+                </div>
+                <p class="body" th:text="${reply.body}">body</p>
+                <p class="mod-reason" th:text="${reply.moderationReason}">reason</p>
+                <div class="button-row">
+                    <form th:action="@{/admin/reply/{id}/approve(id=${reply.id})}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <button type="submit">Approve</button>
+                    </form>
+                    <form th:action="@{/admin/reply/{id}/remove(id=${reply.id})}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <input name="reason" placeholder="reason" value="Removed after review">
+                        <button type="submit">Remove</button>
+                    </form>
+                </div>
+            </div>
+        </article>
+        <p class="muted" th:if="${#lists.isEmpty(pendingReplies)}">No queued replies.</p>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Reports</h2>
+            <span th:text="${#lists.size(reports)}">0</span>
+        </div>
+        <article class="mod-report" th:each="report : ${reports}">
+            <div>
+                <p class="post-meta">
+                    <strong th:text="${report.reason}">HARASSMENT</strong>
+                    <span th:text="${report.targetType}">THREAD</span>
+                    <span th:text="'ID:' + ${report.targetPublicAnonId}">ID</span>
+                    <span th:text="'target actor #' + ${report.targetActor.id}">actor</span>
+                    <span th:text="${#temporals.format(report.createdAt, 'yyyy-MM-dd HH:mm')}">time</span>
+                </p>
+                <p th:text="${report.details}">details</p>
+                <p>
+                    <a th:if="${report.threadPost != null and report.threadPost.status.name() == 'VISIBLE'}" th:href="@{/thread/{id}(id=${report.threadPost.id})}">open thread</a>
+                </p>
+            </div>
+            <div class="button-row">
+                <form th:action="@{/admin/report/{id}/resolve(id=${report.id})}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input type="hidden" name="actioned" value="true">
+                    <input name="note" value="Action taken">
+                    <button type="submit">Actioned</button>
+                </form>
+                <form th:action="@{/admin/report/{id}/resolve(id=${report.id})}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input type="hidden" name="actioned" value="false">
+                    <input name="note" value="Dismissed after review">
+                    <button type="submit">Dismiss</button>
+                </form>
+                <form th:action="@{/admin/ban}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input type="hidden" name="actorId" th:value="${report.targetActor.id}">
+                    <select name="boardId">
+                        <option value="">global</option>
+                        <option th:each="board : ${boards}" th:value="${board.id}" th:text="'/' + ${board.slug} + '/'">/b/</option>
+                    </select>
+                    <input name="hours" type="number" min="1" value="24">
+                    <input name="reason" value="Report action">
+                    <button type="submit">Ban</button>
+                </form>
+            </div>
+        </article>
+        <p class="muted" th:if="${#lists.isEmpty(reports)}">No open reports.</p>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Channel Requests</h2>
+            <span th:text="${#lists.size(boardRequests)}">0</span>
+        </div>
+        <article class="mod-report" th:each="request : ${boardRequests}">
+            <div>
+                <p class="post-meta">
+                    <strong th:text="'/' + ${request.proposedSlug} + '/ ' + ${request.proposedName}">/x/ name</strong>
+                    <span th:text="'actor #' + ${request.requester.id}">actor</span>
+                </p>
+                <p th:text="${request.contentDescription}">content</p>
+                <p th:text="${request.rationale}">rationale</p>
+            </div>
+            <div class="button-row">
+                <form th:action="@{/admin/board-request/{id}/approve(id=${request.id})}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input name="comment" placeholder="comment">
+                    <button type="submit">Approve</button>
+                </form>
+                <form th:action="@{/admin/board-request/{id}/reject(id=${request.id})}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input name="comment" placeholder="optional comment">
+                    <button type="submit">Reject</button>
+                </form>
+            </div>
+        </article>
+        <p class="muted" th:if="${#lists.isEmpty(boardRequests)}">No channel requests.</p>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h2>AutoMod Rules</h2>
+        </div>
+        <form class="rule-form" th:action="@{/admin/rules}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <select name="boardId">
+                <option value="">global</option>
+                <option th:each="board : ${boards}" th:value="${board.id}" th:text="'/' + ${board.slug} + '/'">/b/</option>
+            </select>
+            <input name="name" placeholder="name" required>
+            <select name="type">
+                <option th:each="type : ${ruleTypes}" th:value="${type}" th:text="${type}">KEYWORD</option>
+            </select>
+            <input name="pattern" placeholder="pattern" required>
+            <select name="action">
+                <option th:each="action : ${actions}" th:value="${action}" th:text="${action}">QUEUE</option>
+            </select>
+            <input name="severity" type="number" min="0" max="100" value="50">
+            <input name="reason" placeholder="reason" required>
+            <button type="submit">Add</button>
+        </form>
+        <div class="rule-row" th:each="rule : ${rules}">
+            <span th:text="${rule.enabled} ? 'on' : 'off'">on</span>
+            <strong th:text="${rule.name}">rule</strong>
+            <span th:text="${rule.board == null ? 'global' : '/' + rule.board.slug + '/'}">global</span>
+            <span th:text="${rule.type} + ':' + ${rule.pattern}">KEYWORD:test</span>
+            <span th:text="${rule.action}">QUEUE</span>
+            <span th:text="${rule.reason}">reason</span>
+            <form th:action="@{/admin/rules/{id}/toggle(id=${rule.id})}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button type="submit">Toggle</button>
+            </form>
+            <form th:action="@{/admin/rules/{id}/delete(id=${rule.id})}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button type="submit">Delete</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Boards</h2>
+        </div>
+        <details th:each="board : ${boards}" class="board-settings">
+            <summary th:text="'/' + ${board.slug} + '/ ' + ${board.name}">/b/ Board</summary>
+            <form class="stack-form" th:action="@{/admin/boards/{id}/settings(id=${board.id})}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <label>
+                    Description
+                    <textarea name="description" rows="3" th:text="${board.description}"></textarea>
+                </label>
+                <label>
+                    Rules
+                    <textarea name="rules" rows="5" th:text="${board.rules}"></textarea>
+                </label>
+                <label>
+                    Status
+                    <select name="status">
+                        <option th:each="status : ${boardStatuses}" th:value="${status}" th:text="${status}" th:selected="${status == board.status}">ACTIVE</option>
+                    </select>
+                </label>
+                <label>
+                    Bump limit
+                    <input name="bumpLimit" type="number" min="50" th:value="${board.bumpLimit}">
+                </label>
+                <label class="checkline">
+                    <input name="requiresMediaReview" type="checkbox" th:checked="${board.requiresMediaReview}">
+                    Media review
+                </label>
+                <label class="checkline">
+                    <input name="locked" type="checkbox" th:checked="${board.locked}">
+                    Locked
+                </label>
+                <button type="submit">Save</button>
+            </form>
+        </details>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Audit</h2>
+        </div>
+        <div class="audit-row" th:each="log : ${auditLogs}">
+            <span th:text="${#temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm')}">time</span>
+            <strong th:text="${log.action}">ACTION</strong>
+            <span th:text="${log.targetType} + ' ' + ${log.targetId}">target</span>
+            <span th:text="${log.summary}">summary</span>
+        </div>
+    </section>
+</main>
+</body>
+</html>

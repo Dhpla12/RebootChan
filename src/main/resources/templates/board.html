@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: head('/' + ${board.slug} + '/')}"></head>
+<body>
+<nav th:replace="~{fragments/page :: topbar}"></nav>
+<main class="page">
+    <div th:replace="~{fragments/page :: flash}"></div>
+
+    <header class="board-header">
+        <p><a th:href="@{/}">boards</a></p>
+        <h1><span th:text="'/' + ${board.slug} + '/ '">/x/ </span><span th:text="${board.name}">Channel</span></h1>
+        <p th:text="${board.description}">Description</p>
+        <pre th:text="${board.rules}">Rules</pre>
+    </header>
+
+    <section class="post-form">
+        <h2>New Thread</h2>
+        <form th:action="@{/board/{slug}/threads(slug=${board.slug})}" method="post" enctype="multipart/form-data">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>
+                Subject
+                <input name="title" maxlength="120" required>
+            </label>
+            <label>
+                Comment
+                <textarea name="body" maxlength="5000" rows="5" required></textarea>
+            </label>
+            <label>
+                Image
+                <input name="image" type="file" accept="image/png,image/jpeg,image/gif,image/webp" required>
+            </label>
+            <button type="submit">Post</button>
+        </form>
+    </section>
+
+    <section class="thread-list">
+        <article class="post op" th:each="thread : ${threads}">
+            <a class="thumb-link" th:href="@{'/uploads/' + ${thread.imagePath}}" th:if="${thread.imagePath}">
+                <img class="thumb" th:src="@{'/uploads/' + ${thread.imagePath}}" alt="">
+            </a>
+            <div class="post-main">
+                <div class="post-meta">
+                    <strong th:text="${thread.title}">Subject</strong>
+                    <span th:text="'No.' + ${thread.id}">No.1</span>
+                    <a th:href="@{/report/thread/{id}(id=${thread.id})}">report</a>
+                    <a th:href="@{/report/anon/{threadId}/{anonId}(threadId=${thread.id},anonId=${thread.publicAnonId})}" th:text="'ID:' + ${thread.publicAnonId}">ID</a>
+                    <span th:text="${#temporals.format(thread.createdAt, 'yyyy-MM-dd HH:mm')}">time</span>
+                </div>
+                <p class="body" th:text="${thread.body}">body</p>
+                <p class="thread-actions">
+                    <a th:href="@{/thread/{id}(id=${thread.id})}">open thread</a>
+                    <span th:text="${thread.replyCount} + ' replies'">0 replies</span>
+                    <span th:if="${thread.pinned}">pinned</span>
+                    <span th:if="${thread.locked}">locked</span>
+                </p>
+            </div>
+        </article>
+        <p class="muted" th:if="${#lists.isEmpty(threads)}">No visible threads yet.</p>
+    </section>
+</main>
+</body>
+</html>

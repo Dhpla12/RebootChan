@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' - RebootChan'">RebootChan</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+    <script th:src="@{/js/site.js}" defer></script>
+</head>
+<body>
+<nav class="topbar" th:fragment="topbar">
+    <a class="brand" th:href="@{/}">RebootChan</a>
+    <a th:href="@{/channels/request}">request channel</a>
+    <a th:href="@{/account/register}">account</a>
+    <a sec:authorize="hasAnyRole('MODERATOR','ADMIN')" th:href="@{/admin}">mod</a>
+    <form sec:authorize="isAuthenticated()" class="inline-form" th:action="@{/logout}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <button type="submit" class="link-button">logout</button>
+    </form>
+    <a sec:authorize="isAnonymous()" th:href="@{/login}">login</a>
+</nav>
+<div th:fragment="flash" class="flash-wrap">
+    <p class="notice" th:if="${notice}" th:text="${notice}"></p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+</div>
+</body>
+</html>
